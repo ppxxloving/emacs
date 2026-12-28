@@ -147,7 +147,7 @@
 (global-display-line-numbers-mode 1)
 (dolist (hook '(dired-mode-hook doc-view-mode-hook eshell-mode-hook
                 shell-mode-hook term-mode-hook org-mode-hook
-                markdown-mode-hook))
+                markdown-mode-hook mark-graf-mode-hook))
   (add-hook hook (lambda () (display-line-numbers-mode -1))))
 
 (winner-mode 1)
@@ -263,6 +263,7 @@
 (use-package diff-hl
   :hook ((prog-mode . diff-hl-mode)
          (markdown-mode . diff-hl-mode)
+         (mark-graf-mode . diff-hl-mode)
          (magit-post-refresh-hook . diff-hl-magit-post-refresh))
   :config (diff-hl-flydiff-mode 1))
 
@@ -375,6 +376,8 @@
   ;; Force Pyright (otherwise Eglot may prompt between pyright and ruff)
   (add-to-list 'eglot-server-programs
                '((python-mode python-ts-mode) . ("pyright-langserver" "--stdio")))
+  (add-to-list 'eglot-server-programs
+               '((mark-graf-mode :language-id "markdown") . ("marksman" "server")))
   ;; Inlay hints for Eglot-managed buffers
   (add-hook 'eglot-managed-mode-hook
             (lambda ()
@@ -405,18 +408,45 @@
 (+my/eglot-hooks-for "rust-analyzer"
                      '(rust-ts-mode-hook rust-mode-hook))
 (+my/eglot-hooks-for "marksman"
-                     '(markdown-mode-hook))
+                     '(mark-graf-mode-hook markdown-mode-hook))
 
 ;; ---------------------------------------------------------------------------
-;; 10. Markdown
+;; 10. Markdown (mark-graf: rendered when clean, source while editing)
 ;; ---------------------------------------------------------------------------
-(use-package markdown-mode
-  :mode (("\\.md\\'"       . gfm-mode)
-         ("\\.markdown\\'" . gfm-mode))
+(defun +my/mark-graf-sync-view ()
+  "Render Markdown when buffer is unmodified; show source while modified."
+  (when (derived-mode-p 'mark-graf-mode)
+    (if (buffer-modified-p)
+        (when mark-graf--rendering-enabled
+          (mark-graf-show-source))
+      (unless mark-graf--rendering-enabled
+        (mark-graf-show-rendered)))))
+
+(defun +my/mark-graf-setup ()
+  "Configure buffer-local Markdown live preview behavior."
+  ;; View switching is driven by modified state, not cursor line.
+  (remove-hook 'post-command-hook #'mark-graf--post-command t)
+  (add-hook 'post-command-hook #'+my/mark-graf-sync-view nil t)
+  (add-hook 'after-change-functions
+            (lambda (&rest _) (+my/mark-graf-sync-view)) nil t)
+  (add-hook 'after-save-hook #'+my/mark-graf-sync-view nil t)
+  (add-hook 'after-revert-hook #'+my/mark-graf-sync-view nil t)
+  (+my/mark-graf-sync-view))
+
+(use-package mark-graf
+  :mode (("\\.md\\'"       . mark-graf-mode)
+         ("\\.markdown\\'" . mark-graf-mode))
   :custom
-  (markdown-fontify-code-blocks-natively t)
-  (markdown-enable-math t)
-  (markdown-header-scaling t))
+  (mark-graf-heading-scale '(1.8 1.5 1.3 1.15 1.05 1.0))
+  (mark-graf-heading-use-variable-pitch nil)
+  (mark-graf-display-images t)
+  (mark-graf-image-max-width 700)
+  (mark-graf-image-max-height 500)
+  (mark-graf-text-width nil)
+  (mark-graf-left-margin 0)
+  (mark-graf-lazy-rendering t)
+  :hook ((mark-graf-mode . visual-line-mode)
+         (mark-graf-mode . +my/mark-graf-setup)))
 
 ;; ---------------------------------------------------------------------------
 ;; 11. Format on save (Apheleia)
@@ -451,7 +481,8 @@
                   (rust-ts-mode    . rustfmt)
                   (rust-mode       . rustfmt)
                   (markdown-mode   . prettier)
-                  (gfm-mode        . prettier)))
+                  (gfm-mode        . prettier)
+                  (mark-graf-mode  . prettier)))
     (add-to-list 'apheleia-mode-alist pair))
   (apheleia-global-mode 1))
 
