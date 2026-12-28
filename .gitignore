@@ -1,0 +1,32 @@
+# Packages installed by use-package/package.el
+/elpa/
+/straight/
+/var/
+
+# Native compilation cache
+/eln-cache/
+# Compiled Lisp
+*.elc
+# Tree-sitter grammars (downloaded binaries)
+/tree-sitter/
+
+# Per-user runtime state
+/history
+/recentf
+/places
+/eshell/
+/auto-save-list/
+/tramp
+/transient/
+/url/
+/bookmarks
+/ido.last
+/projects/
+/custom.el
+*.custom
+
+# Backups and lock files
+*~
+\#*\#
+.#*
+*.bak
