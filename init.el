@@ -365,6 +365,18 @@
 (add-hook 'rust-ts-mode-hook #'+my/rust-setup)
 (add-hook 'rust-mode-hook #'+my/rust-setup)
 
+;; --- CMake ---
+(use-package cmake-mode
+  :mode (("CMakeLists\\.txt\\'" . cmake-mode)
+         ("\\.cmake\\'"       . cmake-mode))
+  :custom
+  (cmake-tab-width 4)
+  :hook
+  (cmake-mode . (lambda ()
+                  (setq-local indent-tabs-mode nil
+                              tab-width 4
+                              fill-column 100))))
+
 ;; ---------------------------------------------------------------------------
 ;; 9. Eglot (LSP)
 ;; ---------------------------------------------------------------------------
@@ -384,6 +396,8 @@
                '((python-mode python-ts-mode) . ("pyright-langserver" "--stdio")))
   (add-to-list 'eglot-server-programs
                '((mark-graf-mode :language-id "markdown") . ("marksman" "server")))
+  (add-to-list 'eglot-server-programs
+               '((cmake-mode :language-id "cmake") . ("cmake-language-server")))
   ;; Inlay hints for Eglot-managed buffers
   (add-hook 'eglot-managed-mode-hook
             (lambda ()
@@ -415,6 +429,8 @@
                      '(rust-ts-mode-hook rust-mode-hook))
 (+my/eglot-hooks-for "marksman"
                      '(mark-graf-mode-hook markdown-mode-hook))
+(+my/eglot-hooks-for "cmake-language-server"
+                     '(cmake-mode-hook))
 
 ;; ---------------------------------------------------------------------------
 ;; 10. Markdown (mark-graf: rendered when clean, source while editing)
