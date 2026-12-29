@@ -176,6 +176,7 @@
 (global-set-key (kbd "C-x C-b") #'ibuffer)
 (global-set-key (kbd "C-x C-j") #'dired-jump)
 (global-set-key (kbd "M-/") #'hippie-expand)
+(global-set-key (kbd "C-,") #'set-mark-command)
 (global-set-key (kbd "C-c c") #'compile)
 (global-set-key (kbd "C-c b") #'recompile)
 
