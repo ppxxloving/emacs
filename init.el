@@ -68,6 +68,11 @@
       (load custom-file :nomessage)
     (error nil)))
 
+;; Local secrets (API keys), excluded from git.
+(let ((secrets (expand-file-name "secrets.el" user-emacs-directory)))
+  (when (file-exists-p secrets)
+    (load secrets :noerror :nomessage)))
+
 ;; ---------------------------------------------------------------------------
 ;; 5. Basic UI / behavior
 ;; ---------------------------------------------------------------------------
@@ -508,5 +513,35 @@
                   (mark-graf-mode  . prettier)))
     (add-to-list 'apheleia-mode-alist pair))
   (apheleia-global-mode 1))
+
+;; ---------------------------------------------------------------------------
+;; 12. AI assistant (gptel + DeepSeek)
+;; ---------------------------------------------------------------------------
+;; Local secrets live in ~/.emacs.d/secrets.el, which is git-ignored.
+(defun +my/gptel-deepseek-key ()
+  "Return the DeepSeek API key from the local secrets file."
+  (if (and (boundp '+my/deepseek-api-key)
+           (stringp +my/deepseek-api-key)
+           (not (string-empty-p +my/deepseek-api-key))
+           (not (string= +my/deepseek-api-key "YOUR_DEEPSEEK_API_KEY")))
+      +my/deepseek-api-key
+    (user-error "Please set +my/deepseek-api-key in ~/.emacs.d/secrets.el")))
+
+(use-package gptel
+  :custom
+  (gptel-stream t)
+  (gptel-use-curl t)
+  (gptel-model 'deepseek-flash)
+  (gptel-api-key #'+my/gptel-deepseek-key)
+  :config
+  (require 'gptel-openai-extras)
+  (setq gptel-backend
+        (gptel-make-deepseek "DeepSeek"
+          :key #'+my/gptel-deepseek-key
+          :stream t))
+  :bind
+  (("C-c G" . gptel)
+   ("C-c g" . gptel-send)
+   ("C-c w" . gptel-rewrite)))
 
 ;;; init.el ends here

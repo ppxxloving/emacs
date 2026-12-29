@@ -30,3 +30,6 @@
 \#*\#
 .#*
 *.bak
+
+# Local secrets
+/secrets.el
