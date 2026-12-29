@@ -150,6 +150,12 @@
                 markdown-mode-hook mark-graf-mode-hook))
   (add-hook hook (lambda () (display-line-numbers-mode -1))))
 
+(defun +my/prog-padding ()
+  "Add breathing room around code buffers."
+  (setq-local left-margin-width 2)
+  (setq-local header-line-format (propertize " " 'face 'default)))
+(add-hook 'prog-mode-hook #'+my/prog-padding)
+
 (winner-mode 1)
 (repeat-mode 1)
 (global-auto-revert-mode 1)
