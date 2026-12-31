@@ -537,7 +537,8 @@
   (require 'gptel-openai-extras)
   (setq gptel-backend
         (gptel-make-deepseek "DeepSeek"
-          :key #'+my/gptel-deepseek-key
+          ;; Use `gptel-api-key' so interactive key entry also works.
+          :key 'gptel-api-key
           :stream t))
   :bind
   (("C-c G" . gptel)
